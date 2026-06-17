@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arabic Student Report - Final Prototype</title>
+<style>
+:root{
+  --teal:#0D9488;--teal-light:#CCFBF1;--teal-soft:#F0FDFA;
+  --text:#1E293B;--text2:#64748B;--text3:#94A3B8;
+  --border:#E2E8F0;--bg:#F8FAFC;--white:#fff;
+  --green:#22C55E;--amber:#F59E0B;--red:#EF4444;--blue:#3B82F6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#EFF2F5;color:var(--text);font-size:13px}
+.shell{display:grid;grid-template-columns:210px 1fr;grid-template-rows:52px 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:30px}
+.logo{width:110px;font-weight:800;color:#526070}.logo span{font-size:20px}.logo small{display:block;font-size:7px;margin-top:-4px}
+.topnav{display:flex;gap:28px;height:100%;align-items:center;flex:1}.topnav a{height:100%;display:flex;align-items:center;color:#667085;text-decoration:none;border-bottom:2px solid transparent}.topnav a.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:700}
+.avatar{width:32px;height:32px;border-radius:50%;background:#475569;color:white;display:grid;place-items:center;font-weight:800}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:14px 0}.class-title{padding:10px 20px;font-weight:800;border-bottom:1px solid var(--border);margin-bottom:10px}.side-group{padding:8px 0;border-bottom:1px solid var(--border)}.side-item{padding:10px 24px;color:#566276}.side-item.active{color:var(--teal);font-weight:800;border-left:3px solid var(--teal);background:#fbffff;padding-left:21px}
+
+/* PAGE WRAPPER PROFILE */
+.main{padding:18px 24px 36px;overflow:initial;height:auto;}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.06);padding:18px 22px 26px;position:relative;}
+
+/* 1. STICKY STUDENT NAME ROW */
+.header-row {
+  position: sticky;
+  top: 0px;
+  background: #ffffff;
+  z-index: 1000;
+  padding: 6px 0 12px 0;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.student{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:900}
+.student-face{width:32px;height:32px;border-radius:50%;background:#dbeafe;display:grid;place-items:center}
+.actions{display:flex;gap:8px}
+.icon-btn{width:38px;height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#475569;font-size:18px;display:grid;place-items:center;cursor:pointer;position:relative}
+.icon-btn:hover{border-color:var(--teal);background:var(--bg)}
+
+.icon-btn.has-filter::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--amber);
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+/* 2. NON-STICKY SKILL STRIP */
+.skill-strip{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin:12px 0 24px}.skill-card{border:1px solid var(--border);border-radius:12px;background:#fff;min-height:86px;padding:14px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;transition:.15s}.skill-card:hover{box-shadow:0 6px 18px rgba(15,23,42,.08);transform:translateY(-1px)}.skill-card.active{border:2px solid var(--teal);background:var(--teal-soft)}.skill-card.overall-card{border-color:#C7D2FE;background:linear-gradient(135deg,#FFFFFF 0%,#F8FAFF 42%,#EEF2FF 100%)}.skill-card.overall-card.active{border:2px solid #6366F1;background:linear-gradient(135deg,#F8FAFF 0%,#EEF2FF 100%);box-shadow:0 8px 22px rgba(79,70,229,.12)}.skill-card.overall-card .skill-icon{background:#E0E7FF;color:#4F46E5}.skill-card.overall-card .skill-title{color:#4338CA}.summary-mini-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;background:#EEF2FF;color:#4338CA;font-size:10px;font-weight:950;letter-spacing:.03em;text-transform:uppercase}.skill-title{font-size:12px;color:var(--text2);font-weight:800;margin-bottom:7px}.skill-score{font-size:22px;font-weight:950;line-height:1}.skill-score.empty{color:var(--text3)}.skill-meta{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* STYLE VARIANTS FOR CURRENT ACTIVE VS HISTORICAL SNAPSHOTS */
+.active-pill,.status-pill{border-radius:999px;padding:4px 9px;font-size:10px;font-weight:900}
+.active-pill{background:#eff6ff;color:#1e40af}
+.active-pill.historical{background:#f1f5f9;color:#475569}
+
+.above{background:#dcfce7;color:#15803d}.on{background:#fef3c7;color:#92400e}.below{background:#fee2e2;color:#b91c1c}.pending{background:#fef3c7;color:#92400e}.progress{background:#dbeafe;color:#1d4ed8}.not-started{background:#f1f5f9;color:#64748b}.skill-icon{width:34px;height:34px;border-radius:9px;background:var(--teal-light);color:var(--teal);display:grid;place-items:center;font-size:16px}
+
+/* 3. STICKY TERM CONTROLS LAYER */
+.sticky-header-container {
+  position: sticky;
+  top: 64px; 
+  background: #ffffff;
+  z-index: 999;
+  padding: 14px 0;
+  margin-bottom: 20px;
+  border-bottom: 2px dashed var(--border);
+}
+
+/* ALIGNMENT ROW FOR CONTROL ELEMENTS */
+.controls-alignment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.attempt-tabs{display:flex;gap:8px;flex-wrap:wrap}.attempt-tab{border:0;background:#f1f5f9;color:#64748b;min-width:82px;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer}.attempt-tab.active{background:#fff;color:#334155;outline:1px solid #9aa7b5;box-shadow:0 2px 8px rgba(15,23,42,.06)}.attempt-tab.disabled{opacity:.55;cursor:not-allowed}.tick{color:#16a34a}.growth{color:#64748b;font-weight:900}
+.summary-line{color:#64748b;font-weight:700;margin:0}
+
+.summary-card{display:grid;grid-template-columns:1.4fr 1fr 1fr 2.2fr;background:#f7f9fc;border-radius:12px;overflow:hidden;margin-bottom:22px}.summary-cell{padding:15px 18px;border-right:1px solid var(--border);min-height:96px}.summary-cell:last-child{border-right:none}.label{color:#64748b;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.03em}.big-value{font-size:30px;font-weight:950;margin-top:10px}.grade-pill{background:#dff3d5;color:#407c2e;border-radius:999px;padding:7px 16px;font-weight:900;margin-left:10px;font-size:15px}.info-text{color:#5b6676;line-height:1.5;font-size:13px}.link{color:var(--teal);text-decoration:underline}
+.section{margin-top:20px;border-top:1px solid var(--border);padding-top:16px}.section-header{display:flex;align-items:center;justify-content:space-between;font-weight:950;margin-bottom:12px;cursor:pointer}.section-header span{font-size:12px;color:#94a3b8;font-weight:800}
+.attempt-progress-row{display:grid;grid-template-columns:180px 1fr 130px;gap:18px;align-items:center;margin:16px 0}.attempt-title{font-weight:950}.attempt-date{color:#7b8794;font-size:12px;margin-top:4px}.progress-shell{height:26px;border:1px solid #dbe1e8;border-radius:6px;overflow:hidden;background:white}.progress-fill{height:100%;background:#a8db8f}.progress-fill.pending-fill{background:#f59e0b}.progress-upcoming{height:100%;background:#f1f5f9;color:#7b8794;display:flex;align-items:center;padding-left:14px;font-size:12px;font-weight:700}.result-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;color:#475569;font-weight:800}
+.domain-table{width:100%;border-collapse:collapse}.domain-table th,.domain-table td{border-bottom:1px solid #edf0f3;padding:12px;text-align:left}.domain-table th{color:#64748b;font-size:12px}.score-badge{display:inline-flex;min-width:34px;height:28px;padding:0 10px;align-items:center;justify-content:center;border-radius:999px;font-weight:900}.score-strong{background:#d8f2cf;color:#347a2a}.score-mid{background:#fff0b8;color:#8a6400}.score-low{background:#ffd4d4;color:#b42318}.score-blue{background:#d6ebff;color:#2563eb}
+.standards-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.standard-group{border-left:4px solid var(--red);padding-left:14px}.standard-group.meeting{border-left-color:var(--green)}.standard-title{font-weight:950;margin-bottom:10px}.standard-list{margin:0;padding-left:18px;line-height:1.8}.arabic{direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif}
+.history-chart{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}.history-top{display:flex;gap:38%;margin-bottom:14px;font-weight:800}.history-top strong{display:block;font-size:20px;margin-top:5px}svg{width:100%;height:220px;overflow:visible}.hidden{display:none!important}
+@media(max-width:1100px){.shell{grid-template-columns:80px 1fr}.side-item span,.class-title span{display:none}.skill-strip{grid-template-columns:repeat(2,1fr)}.summary-card,.standards-grid{grid-template-columns:1fr}.attempt-progress-row{grid-template-columns:150px 1fr}.result-mini{grid-column:2}}
+
+.student-block{display:flex;flex-direction:column;gap:4px}
+.year-view-badge{width:max-content;max-width:100%;border-radius:999px;padding:4px 10px;background:#f0fdfa;color:#0f766e;font-size:11px;font-weight:800;border:1px solid #ccfbf1}
+.year-view-badge.historical-alert {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #ffedd5;
+}
+
+.history-btn{font-size:17px}
+.modal-backdrop.hidden{display:none!important}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:42px 16px;z-index:9999}
+.year-modal{position:relative;width:min(620px,100%);background:#fff;border:1px solid #d7dee8;border-radius:12px;box-shadow:0 24px 70px rgba(15,23,42,.28);padding:54px 44px 44px}
+.year-modal h2{margin:0 0 18px;font-size:20px;font-weight:950;color:#111827}
+.year-modal p{margin:0 0 26px;color:#475569;font-size:15px;line-height:1.5}
+.modal-close{position:absolute;right:18px;top:14px;border:0;background:transparent;color:#6b7280;font-size:34px;line-height:1;cursor:pointer;font-weight:800}
+.modal-close:hover{color:#111827}
+.year-options{display:grid;gap:14px}
+.year-option{min-height:44px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#475569;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 4px rgba(15,23,42,.06);transition:.15s}
+.year-option:hover{border-color:#0d9488;background:#f0fdfa;color:#0f766e;transform:translateY(-1px)}
+.year-option.active{border-color:#0d9488;background:#ecfdf5;color:#0f766e}
+.year-option small{font-size:10px;color:#94a3b8;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.year-option.active small{color:#0d9488}
+@media(max-width:768px){
+  .student-block{min-width:0}
+  .year-view-badge{font-size:10px;padding:3px 8px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modal-backdrop{align-items:flex-start;padding:22px 12px}
+  .year-modal{padding:46px 20px 24px;border-radius:12px}
+  .year-modal h2{font-size:18px;margin-bottom:12px}
+  .year-modal p{font-size:13px;margin-bottom:18px}
+  .year-options{gap:10px}
+  .year-option{min-height:42px;font-size:14px;justify-content:space-between}
+  .controls-alignment-row {flex-direction: column; align-items: flex-start;}
+  .sticky-header-container { top: 76px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="logo"><span>Alef</span><small>EDUCATION</small></div><nav class="topnav"><a>Home</a><a class="active">Classes</a><a>task Center</a></nav><div>✉️</div><div class="avatar">NR</div></header>
+<aside class="sidebar"><div class="class-title">⏱️ <span>Pathways Class</span> ▾</div><div class="side-group"><div class="side-item">🧭 <span>Class</span></div><div class="side-item">📈 <span>Progress</span></div><div class="side-item">👨‍🎓 <span>Students</span></div><div class="side-item">🎓 <span>Teacher Activities</span></div></div><div class="side-group"><div class="side-item">📘 <span>Library</span></div></div><div class="side-group"><div class="side-item">🧪 <span>Diagnostics</span></div><div class="side-item"> <span>Test Management</span></div><div class="side-item"> <span>Class Report</span></div><div class="side-item active"> <span>Student Report</span></div></div></aside>
+<main class="main">
+  <section class="panel">
+    
+    <!-- 1. STICKY STUDENT ROW -->
+    <div class="header-row">
+      <div class="student-block">
+        <div class="student"><div class="student-face">👦</div> Ahmed Al Nasser ▾</div>
+        <div class="year-view-badge" id="yearViewBadge">Viewing: Academic Year 2025-2026</div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn history-btn" id="historyBtn" type="button" title="Previous Academic Years" aria-label="Previous Academic Years">🕘</button>
+        <button class="icon-btn" title="Download" type="button">⬇️</button>
+      </div>
+    </div>
+
+    <!-- 2. STATIONARY SKILL CARDS STRIP -->
+    <div id="skillCardsStripArea"></div>
+
+    <!-- 3. SECONDARY STICKY LAYER -->
+    <div class="sticky-header-container">
+      <div id="controlsTabsArea"></div>
+    </div>
+
+    <!-- COMPREHENSIVE REPORT DETAILS -->
+    <div id="reportContent"></div>
+  </section>
+</main>
+</div>
+
+<!-- MODAL UPDATE WITH CORRECT DEFAULT YEAR RENDER -->
+<div class="modal-backdrop hidden" id="yearHistoryModal">
+  <div class="year-modal" role="dialog" aria-modal="true" aria-labelledby="yearHistoryTitle">
+    <button class="modal-close" id="closeYearModal" type="button" aria-label="Close">×</button>
+    <h2 id="yearHistoryTitle">Academic Year History</h2>
+    <p>Select a previous academic year to view historical data.</p>
+    <div class="year-options">
+      <button type="button" class="year-option active" data-year="2025-2026"><span>2025 - 2026</span><small>Current view</small></button>
+      <button type="button" class="year-option" data-year="2024-2025"><span>2024 - 2025</span><small>Previous year</small></button>
+      <button type="button" class="year-option" data-year="2023-2024"><span>2023 - 2024</span><small>Previous year</small></button>
+      <button type="button" class="year-option" data-year="2022-2023"><span>2022 - 2023</span><small>Previous year</small></button>
+      <button type="button" class="year-option" data-year="2021-2022"><span>2021 - 2022</span><small>Previous year</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CURRENT_LATEST_ATTEMPT="term2";
+const DEFAULT_YEAR="2025-2026";
+
+const data={
+reading:{label:"Reading",icon:"▣",attempts:[{key:"term1",short:"Term 1",label:"Beginning of the Year",date:"5th Sep, 2025 - 19th Dec, 2025",scale:611,grade:6,progress:74,completed:true},{key:"term2",short:"Term 2",label:"Middle of the Year",date:"5th Jan, 2026 - 28th Mar, 2026",scale:614,grade:6,progress:78,growth:3,completed:true},{key:"term3",short:"Term 3",label:"End of the Year",date:"20th Mar, 2026 - 19th Jul, 2026",scale:"--",grade:"--",progress:0,upcoming:true}],alDhad:"100D",percentile:"70th",description:"Students at this level can read at a basic-to-expected level, but may still need support with deeper understanding, inference, and vocabulary in context.",domains:[["Foundational Skills","✓",9,"--"],["Informational",7,9,"--"],["Language",8,9,"--"],["Literature",7,9,"--"]],support:["أن يتقن المتعلم تقنيات وأنواع الوصف في الكتابة النصية","أن يميز المتعلم المفاهيم النحوية والصرفية في الجملة الفعلية"],meeting:["أن يستخدم المتعلم استراتيجيات مناسبة لقراءة النصوص","أن يظهر المتعلم قدرته على تفسير علامات الترقيم"],history:[480,535,610,690,744]},
+listening:{label:"Listening",icon:"🎧",attempts:[{key:"term1",short:"Term 1",label:"Beginning of the Year",date:"5th Sep, 2025 - 19th Dec, 2025",scale:840,grade:7,progress:70,completed:true},{key:"term2",short:"Term 2",label:"Middle of the Year",date:"5th Jan, 2026 - 28th Mar, 2026",scale:870,grade:8,progress:82,growth:30,completed:true},{key:"term3",short:"Term 3",label:"End of the Year",date:"20th Mar, 2026 - 19th Jul, 2026",scale:"--",grade:"--",progress:0,upcoming:true}],alDhad:"115D",percentile:"82nd",description:"Students at this level can understand main ideas in spoken Arabic, identify supporting details, and follow multi-step listening tasks with increasing confidence.",domains:[["Listening Comprehension",7,8,"--"],["Main Idea",7,8,"--"],["Details and Evidence",6,8,"--"],["Vocabulary in Context",7,9,"--"]],support:["أن يحدد المتعلم الفكرة الرئيسة في نص مسموع قصير","أن يميز المتعلم بين الرأي والحقيقة في النص المسموع"],meeting:["أن يستنتج المتعلم معاني الكلمات من سياق النص المسموع","أن يتابع المتعلم تعليمات متعددة الخطوات بدقة"],history:[620,670,735,810,870]},
+writing:{label:"Writing",icon:"✎",attempts:[{key:"term1",short:"Term 1",label:"Beginning of the Year",date:"5th Sep, 2025 - 19th Dec, 2025",scale:680,grade:6,progress:76,completed:true},{key:"term2",short:"Term 2",label:"Middle of the Year",date:"5th Jan, 2026 - 28th Mar, 2026",scale:"Pending Evaluation",grade:"--",progress:100,pending:true},{key:"term3",short:"Term 3",label:"End of the Year",date:"20th Mar, 2026 - 19th Jul, 2026",scale:"--",grade:"--",progress:0,upcoming:true}],alDhad:"--",percentile:"--",description:"The latest writing attempt is submitted and awaiting evaluation. Previous completed results remain available in the attempts and historical sections.",domains:[["Ideas and Content",6,"Pending","--"],["Organization",6,"Pending","--"],["Vocabulary",7,"Pending","--"],["Grammar and Conventions",5,"Pending","--"]],support:["أن يطوّر المتعلم أفكاره في الكتابة باستخدام تفاصيل وأمثلة مناسبة","أن يوظّف المتعلم علامات الترقيم والقواعد الإملائية بدقة أكبر"],meeting:["أن ينظم المتعلم النص في مقدمة وعرض وخاتمة واضحة","أن يستخدم المتعلم مفردات مناسبة للسياق والغرض من الكتابة"],history:[520,590,640,680,680]},
+speaking:{label:"Speaking",icon:"🎙",attempts:[{key:"term1",short:"Term 1",label:"Beginning of the Year",date:"5th Sep, 2025 - 19th Dec, 2025",scale:505,grade:6,progress:68,completed:true},{key:"term2",short:"Term 2",label:"Middle of the Year",date:"5th Jan, 2026 - 28th Mar, 2026",scale:"--",grade:"--",progress:0,notStarted:true},{key:"term3",short:"Term 3",label:"End of the Year",date:"20th Mar, 2026 - 19th Jul, 2026",scale:"--",grade:"--",progress:0,upcoming:true}],alDhad:"--",percentile:"--",description:"The latest speaking attempt has not been completed yet. Previous completed results remain available in the attempts and historical sections.",domains:[["Pronunciation",6,"--","--"],["Fluency",6,"--","--"],["Vocabulary Use",5,"--","--"],["Response Development",5,"--","--"]],support:["أن يوسّع المتعلم إجاباته الشفهية بتفاصيل وأمثلة داعمة","أن يحسّن المتعلم وضوح النطق عند عرض الأفكار شفهياً"],meeting:["أن يعبّر المتعلم عن رأيه بوضوح في مواقف الحوار","أن يستخدم المتعلم مفردات مناسبة أثناء التحدث"],history:[430,465,490,505,505]}
+};
+
+const state={skill:"reading",term:"term2",year:DEFAULT_YEAR};
+
+const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+const current=()=>data[state.skill]; const selected=()=>adjustAttempt(current().attempts.find(a=>a.key===state.term)||current().attempts[1]); const latest=k=>adjustAttempt(data[k].attempts.find(a=>a.key===CURRENT_LATEST_ATTEMPT));
+const attemptOrder=["term1","term2","term3"];
+function termNumber(key){return key==="term1"?"T1":key==="term2"?"T2":key==="term3"?"T3":""}
+function latestCompletedForCard(k){
+  const currentIndex=attemptOrder.indexOf(CURRENT_LATEST_ATTEMPT);
+  const allowedKeys=currentIndex>=0?attemptOrder.slice(0,currentIndex+1):attemptOrder;
+  return data[k].attempts
+    .filter(a=>allowedKeys.includes(a.key))
+    .map(adjustAttempt)
+    .filter(a=>a.completed && Number.isFinite(Number(a.scale)))
+    .at(-1);
+}
+function currentAttemptStatusForCard(k){
+  const a=adjustAttempt(data[k].attempts.find(x=>x.key===CURRENT_LATEST_ATTEMPT)||data[k].attempts[1]);
+  if(a.completed){const l=level(a.scale);return {label:l.label,cls:l.cls,term:termNumber(a.key)};}
+  if(a.pending)return {label:`Current Attempt: Pending Evaluation`,cls:"pending",term:termNumber(a.key)};
+  if(a.notStarted)return {label:`Current Attempt: Not Started`,cls:"not-started",term:termNumber(a.key)};
+  if(a.inProgress)return {label:`Current Attempt: In Progress`,cls:"progress",term:termNumber(a.key)};
+  if(a.upcoming)return {label:`Current Attempt: Upcoming`,cls:"not-started",term:termNumber(a.key)};
+  return {label:`Current Attempt: No Data`,cls:"not-started",term:termNumber(a.key)};
+}
+function cardDisplay(k){
+  const latestCompleted=latestCompletedForCard(k);
+  const currentStatus=currentAttemptStatusForCard(k);
+  if(latestCompleted){
+    return {
+      value:latestCompleted.scale,
+      latestLabel:`Latest Result • ${termNumber(latestCompleted.key)}`,
+      latestCls:"",
+      statusLabel:currentStatus.label,
+      statusCls:currentStatus.cls
+    };
+  }
+  return {value:"--",latestLabel:"Latest Result",latestCls:"historical",statusLabel:currentStatus.label,statusCls:currentStatus.cls};
+}
+function level(value){const n=Number(value);if(!Number.isFinite(n))return{label:"No data",cls:"not-started"};if(n>=850)return{label:"Above level",cls:"above"};if(n>=650)return{label:"On level",cls:"on"};return{label:"Below level",cls:"below"}}
+function cardStatus(a){if(a.pending)return{label:"Pending Evaluation",cls:"pending",value:"--"};if(a.notStarted)return{label:"Not Started",cls:"not-started",value:"--"};if(a.inProgress)return{label:"In Progress",cls:"progress",value:"--"};if(a.completed){const l=level(a.scale);return{label:l.label,cls:l.cls,value:a.scale}}return{label:"Not Started",cls:"not-started",value:"--"}}
+function badge(v){if(v==="✓")return"score-strong";if(v==="Pending"||v==="Pending Evaluation")return"score-mid";if(v==="--")return"";if(Number(v)>=8)return"score-blue";if(Number(v)>=6)return"score-strong";if(Number(v)>=5)return"score-mid";return"score-low"}
+
+const yearProfiles={
+  "2025-2026":{scoreDelta:0,gradeDelta:0,domainDelta:0},
+  "2024-2025":{scoreDelta:-36,gradeDelta:0,domainDelta:-1},
+  "2023-2024":{scoreDelta:-72,gradeDelta:-1,domainDelta:-2},
+  "2022-2023":{scoreDelta:-110,gradeDelta:-1,domainDelta:-2},
+  "2021-2022":{scoreDelta:-145,gradeDelta:-2,domainDelta:-3}
+};
+
+function activeYearProfile(){return yearProfiles[state.year]||yearProfiles[DEFAULT_YEAR]}
+function adjustScore(value){
+  if(value==="--"||value==="Pending"||value==="Pending Evaluation") return value;
+  const n=Number(value);
+  if(!Number.isFinite(n)) return value;
+  return Math.max(0,n+activeYearProfile().scoreDelta);
+}
+function adjustGrade(value){
+  if(value==="--") return value;
+  const n=Number(value);
+  if(!Number.isFinite(n)) return value;
+  return Math.max(1,n+activeYearProfile().gradeDelta);
+}
+function adjustDomain(value){
+  if(value==="--"||value==="✓"||value==="Pending") return value;
+  const n=Number(value);
+  if(!Number.isFinite(n)) return value;
+  return Math.max(1,n+activeYearProfile().domainDelta);
+}
+function adjustAttempt(raw){
+  return {...raw,scale:adjustScore(raw.scale),grade:adjustGrade(raw.grade)};
+}
+function adjustedHistory(values){
+  return values.map(v=>Math.max(0,Number(v)+activeYearProfile().scoreDelta));
+}
+
+
+function skillsKeys(){return ["reading","listening","writing","speaking"]}
+function baseSkillKeys(){return ["reading","listening","writing","speaking"]}
+function latestCompletedAttempt(k){
+  return data[k].attempts.map(adjustAttempt).filter(a=>a.completed).at(-1);
+}
+function attemptForSkillTerm(k,term){
+  return adjustAttempt(data[k].attempts.find(a=>a.key===term)||data[k].attempts[1]);
+}
+function completedSkillAttemptsForTerm(term){
+  return baseSkillKeys().map(k=>({key:k,skill:data[k],attempt:attemptForSkillTerm(k,term)})).filter(x=>x.attempt.completed && Number.isFinite(Number(x.attempt.scale)));
+}
+function overallForTerm(term){
+  const completed=completedSkillAttemptsForTerm(term);
+  const count=completed.length;
+  const avg=count===4?Math.round(completed.reduce((sum,x)=>sum+Number(x.attempt.scale),0)/4):null;
+  const prevTerm=term==="term2"?"term1":term==="term3"?"term2":null;
+  let growth=null;
+  if(avg!==null && prevTerm){
+    const prev=overallForTerm(prevTerm);
+    if(prev.avg!==null) growth=avg-prev.avg;
+  }
+  return {count,avg,growth,completed};
+}
+function overallLatestStatus(){
+  const o=overallForTerm(CURRENT_LATEST_ATTEMPT);
+  if(o.avg!==null){ const l=level(o.avg); return {value:o.avg,label:l.label,cls:l.cls}; }
+  return {value:"--",label:`${o.count} of 4 skills completed`,cls:o.count?"progress":"not-started"};
+}
+function skillLabel(k){return k==="overall"?"Overall Skills":data[k].label}
+
+function renderCards(){
+  const keys=skillsKeys();
+  const sel=state.skill==="overall"?overallForTerm(state.term):selected();
+  
+  const isDefaultYear = state.year === DEFAULT_YEAR;
+  
+  document.getElementById("skillCardsStripArea").innerHTML=`
+    <div class="skill-strip">${keys.map(k=>{
+      const isOverall=k==="overall";
+      const s=isOverall?{label:"Overall Skills",icon:"◎"}:data[k];
+      const st=isOverall?overallLatestStatus():cardDisplay(k);
+      const latestLabel=isOverall?"Latest Result":st.latestLabel;
+      const latestCls=isOverall?"":st.latestCls;
+      const statusLabel=isOverall?st.label:st.statusLabel;
+      const statusCls=isOverall?st.cls:st.statusCls;
+      return `<div class="skill-card ${isOverall?"overall-card":""} ${state.skill===k?"active":""}" data-skill="${k}">
+        <div><div class="skill-title">Arabic ${esc(s.label)} ${isOverall?`<span class="summary-mini-badge">Summary</span>`:""}</div><div class="skill-score ${st.value==="--"?"empty":""}">${esc(st.value)}</div><div class="skill-meta"><span class="active-pill ${latestCls}">${esc(latestLabel)}</span><span class="status-pill ${statusCls}">${esc(statusLabel)}</span></div></div><div class="skill-icon">${s.icon}</div>
+      </div>`;
+    }).join("")}</div>`;
+
+  document.getElementById("controlsTabsArea").innerHTML=`
+    <div class="controls-alignment-row">
+      <div class="summary-line">Results Overview (Academic Year ${esc(state.year)}) &nbsp; | &nbsp; Arabic ${esc(skillLabel(state.skill))} - ${esc(state.skill==="overall"?(data.reading.attempts.find(a=>a.key===state.term)||data.reading.attempts[1]).short:sel.short)}</div>
+      <div class="attempt-tabs">${(state.skill==="overall"?data.reading.attempts:current().attempts).map(raw=>{
+        const a=adjustAttempt(raw);
+        const o=overallForTerm(a.key);
+        const showOverall=state.skill==="overall";
+        return `<button class="attempt-tab ${state.term===a.key?"active":""} ${a.upcoming?"disabled":""}" data-term="${a.key}">
+          ${esc(a.short)} ${showOverall?(o.avg!==null?`<span class="tick">✓</span> ${esc(o.avg)}${o.growth?` <span class="growth">↑ ${esc(o.growth)}</span>`:""}`:`${esc(o.count)}/4 completed`):(a.completed?`<span class="tick">✓</span> ${esc(a.scale)}`:a.pending?"Pending":a.notStarted?"--":"--")} ${!showOverall&&raw.growth?`<span class="growth">↑ ${esc(raw.growth)}</span>`:""}
+        </button>`;
+      }).join("")}</div>
+    </div>`;
+}
+
+function renderReport(){
+  if(state.skill==="overall"){ renderOverallReport(); return; }
+  const s=current(),sel=selected(),idx=["term1","term2","term3"].indexOf(state.term)+1;
+  const rows=s.attempts.map(raw=>{
+    const a=adjustAttempt(raw);
+    return `<div class="attempt-progress-row"><div><div class="attempt-title">${esc(a.label)}</div><div class="attempt-date">${esc(a.date)}</div></div><div class="progress-shell">${a.upcoming?`<div class="progress-upcoming">Upcoming (Not Available Yet)</div>`:a.pending?`<div class="progress-fill pending-fill" style="width:100%"></div>`:a.notStarted?`<div class="progress-upcoming">Not started</div>`:`<div class="progress-fill" style="width:${a.progress}%"></div>`}</div><div class="result-mini"><span class="score-badge ${a.grade==="--"?"":"score-strong"}">${esc(a.grade)}</span><span>${esc(a.scale)} ${raw.growth?`<span class="growth">↑${esc(raw.growth)}</span>`:""}</span></div></div>`;
+  }).join("");
+  const domains=s.domains.map(r=>{
+    const v=adjustDomain(r[idx]);
+    return `<tr><td>${esc(r[0])}</td><td><span class="score-badge ${badge(v)}">${esc(v)}</span></td></tr>`;
+  }).join("");
+  const history=adjustedHistory(s.history);
+  
+  document.getElementById("reportContent").innerHTML=`
+    <div class="summary-card">
+      <div class="summary-cell"><div class="label">Performance<br>(Score | Grade Level)</div><div class="big-value">${esc(sel.scale)} ${sel.growth?`<span style="font-size:16px;color:#64748b">↑ ${esc(sel.growth)}</span>`:""} <span style="font-weight:400">|</span> <span class="grade-pill">${esc(sel.grade)}</span></div></div>
+      <div class="summary-cell"><div class="label">Al Dhad<br>(Miqyas AlDhad Score)</div><div class="big-value">${esc(s.alDhad)}</div></div>
+      <div class="summary-cell"><div class="label">Percentile<br>(UAE Norms)</div><div class="big-value">${esc(s.percentile)}</div></div>
+      <div class="summary-cell"><div class="info-text">${esc(s.description)} <span class="link">Learn More</span></div></div>
+    </div>
+    <div class="section">${rows}</div>
+    <div class="section"><div class="section-header" data-toggle="domainsBody">⌃ &nbsp; ${state.skill==="writing"||state.skill==="speaking"?"Criteria scores":"Domain scores"} <span>${esc(sel.label)}</span></div><div id="domainsBody"><table class="domain-table"><thead><tr><th>${state.skill==="writing"||state.skill==="speaking"?"Criteria":"Domain"}</th><th>${esc(sel.label)}</th></tr></thead><tbody>${domains}</tbody></table></div></div>
+    <div class="section"><div class="section-header" data-toggle="standardsBody">⌃ &nbsp; Performance on standards <span>${esc(sel.label)}</span></div><div id="standardsBody" class="standards-grid"><div class="standard-group"><div class="standard-title">Requiring support</div><ul class="standard-list arabic">${s.support.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div class="standard-group meeting"><div class="standard-title">Meeting expectations</div><ul class="standard-list arabic">${s.meeting.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
+    <div class="section"><div class="section-header" data-toggle="historyBody">⌃ &nbsp; Historical performance <span>All years</span></div><div id="historyBody" class="history-chart"><div class="history-top"><div>Last result<strong>${esc(history.at(-1))}</strong></div><div>Best result<strong>${esc(Math.max(...history))}</strong></div></div>${chart(history)}</div></div>`;
+}
+
+
+function renderOverallReport(){
+  const selRaw=data.reading.attempts.find(a=>a.key===state.term)||data.reading.attempts[1];
+  const o=overallForTerm(state.term);
+  const score=o.avg!==null?o.avg:"--";
+  const status=o.avg!==null?level(o.avg):{label:`${o.count} of 4 skills completed`,cls:o.count?"progress":"not-started"};
+  const overallAttempts=data.reading.attempts.map(raw=>{
+    const a=adjustAttempt(raw), x=overallForTerm(a.key);
+    const pct=x.avg!==null?Math.min(100,Math.max(0,Math.round((x.avg/900)*100))):Math.round((x.count/4)*100);
+    return `<div class="attempt-progress-row"><div><div class="attempt-title">${esc(a.label)}</div><div class="attempt-date">${esc(a.date)}</div></div><div class="progress-shell">${a.upcoming?`<div class="progress-upcoming">Upcoming (Not Available Yet)</div>`:x.avg!==null?`<div class="progress-fill" style="width:${pct}%"></div>`:`<div class="progress-upcoming">${esc(x.count)} of 4 skills completed</div>`}</div><div class="result-mini"><span class="score-badge ${x.avg!==null?badge(x.avg):"score-mid"}">${x.avg!==null?"Overall":"In progress"}</span><span>${esc(x.avg!==null?x.avg:`${x.count}/4`)} ${x.growth?`<span class="growth">↑${esc(x.growth)}</span>`:""}</span></div></div>`;
+  }).join("");
+  const skillRows=baseSkillKeys().map(k=>{
+    const a=attemptForSkillTerm(k,state.term);
+    const value=a.completed?a.scale:a.pending?"Pending Evaluation":a.notStarted?"Not Started":"--";
+    return `<tr><td>Arabic ${esc(data[k].label)}</td><td><span class="score-badge ${badge(value)}">${esc(value)}</span></td><td>${esc(a.completed?level(a.scale).label:a.pending?"Pending Evaluation":a.notStarted?"Not Started":"No data")}</td></tr>`;
+  }).join("");
+  const support=baseSkillKeys().filter(k=>{const a=attemptForSkillTerm(k,state.term);return !a.completed || Number(a.scale)<650;}).map(k=>`Arabic ${data[k].label}`);
+  const meeting=baseSkillKeys().filter(k=>{const a=attemptForSkillTerm(k,state.term);return a.completed && Number(a.scale)>=650;}).map(k=>`Arabic ${data[k].label}`);
+  const history=data.reading.attempts.map(a=>overallForTerm(a.key).avg).filter(v=>v!==null);
+  const hist=history.length?history:[0];
+  document.getElementById("reportContent").innerHTML=`
+    <div class="summary-card">
+      <div class="summary-cell"><div class="label">Overall Performance<br>(Average of 4 Skills)</div><div class="big-value">${esc(score)} ${o.growth?`<span style="font-size:16px;color:#64748b">↑ ${esc(o.growth)}</span>`:""} <span class="status-pill ${status.cls}">${esc(status.label)}</span></div></div>
+      <div class="summary-cell"><div class="label">Completion</div><div class="big-value">${esc(o.count)}/4</div></div>
+      <div class="summary-cell"><div class="label">Included Skills</div><div class="big-value" style="font-size:22px">R • L • W • S</div></div>
+      <div class="summary-cell"><div class="info-text">The overall score is calculated only when Reading, Listening, Writing, and Speaking are all completed for the selected term. Until then, the card shows how many skills have completed results. <span class="link">Learn More</span></div></div>
+    </div>
+    <div class="section">${overallAttempts}</div>
+    <div class="section"><div class="section-header" data-toggle="skillsScoresBody">⌃ &nbsp; Skill scores <span>${esc(selRaw.label)}</span></div><div id="skillsScoresBody"><table class="domain-table"><thead><tr><th>Skill</th><th>${esc(selRaw.label)}</th><th>Status</th></tr></thead><tbody>${skillRows}</tbody></table></div></div>
+    <div class="section"><div class="section-header" data-toggle="overallStandardsBody">⌃ &nbsp; Overall skill insights <span>${esc(selRaw.label)}</span></div><div id="overallStandardsBody" class="standards-grid"><div class="standard-group"><div class="standard-title">Requiring support / incomplete</div><ul class="standard-list">${(support.length?support:["No skill requiring support based on completed results"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div class="standard-group meeting"><div class="standard-title">Meeting expectations</div><ul class="standard-list">${(meeting.length?meeting:["Complete all four skills to generate a full overall insight"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
+    <div class="section"><div class="section-header" data-toggle="overallHistoryBody">⌃ &nbsp; Historical overall performance <span>All completed overall results</span></div><div id="overallHistoryBody" class="history-chart"><div class="history-top"><div>Last overall result<strong>${esc(hist.at(-1))}</strong></div><div>Best overall result<strong>${esc(Math.max(...hist))}</strong></div></div>${chart(hist)}</div></div>`;
+}
+
+function chart(values){const min=400,max=900,w=900,h=210,l=45,r=20,t=16,b=30,pw=w-l-r,ph=h-t-b;const pts=values.map((v,i)=>({x:l+(values.length>1?(pw/(values.length-1))*i:pw/2),y:t+ph-((v-min)/(max-min))*ph,v}));const line=pts.map(p=>`${p.x},${p.y}`).join(" "),area=`${l},${t+ph} ${line} ${l+pw},${t+ph}`;return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="${area}" fill="#e0f5f6" opacity=".9"></polygon><polyline points="${line}" fill="none" stroke="#0891b2" stroke-width="3"></polyline>${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="white" stroke="#0891b2" stroke-width="2"></circle>`).join("")}</svg>`}
+
+function bind(){
+  const skillArea=document.getElementById("skillCardsStripArea");
+  const controlsArea=document.getElementById("controlsTabsArea");
+  const reportArea=document.getElementById("reportContent");
+
+  // Use event delegation so clicks keep working after Overall Skills re-renders the cards/report.
+  if(skillArea && !skillArea.dataset.bound){
+    skillArea.dataset.bound="true";
+    skillArea.addEventListener("click", e=>{
+      const card=e.target.closest("[data-skill]");
+      if(!card || !skillArea.contains(card)) return;
+      state.skill=card.dataset.skill;
+      state.term=CURRENT_LATEST_ATTEMPT;
+      render();
+    });
+  }
+
+  if(controlsArea && !controlsArea.dataset.bound){
+    controlsArea.dataset.bound="true";
+    controlsArea.addEventListener("click", e=>{
+      const tab=e.target.closest("[data-term]");
+      if(!tab || !controlsArea.contains(tab) || tab.classList.contains("disabled")) return;
+      state.term=tab.dataset.term;
+      render();
+    });
+  }
+
+  if(reportArea && !reportArea.dataset.bound){
+    reportArea.dataset.bound="true";
+    reportArea.addEventListener("click", e=>{
+      const header=e.target.closest("[data-toggle]");
+      if(!header || !reportArea.contains(header)) return;
+      document.getElementById(header.dataset.toggle)?.classList.toggle("hidden");
+    });
+  }
+}
+
+function openYearModal(){
+  const modal=document.getElementById("yearHistoryModal");
+  if(modal) modal.classList.remove("hidden");
+}
+function closeYearModal(){
+  const modal=document.getElementById("yearHistoryModal");
+  if(modal) modal.classList.add("hidden");
+}
+
+function selectAcademicYear(year){
+  state.year=year;
+  
+  const badgeEl=document.getElementById("yearViewBadge");
+  if(badgeEl) {
+    badgeEl.textContent="Viewing: Academic Year "+year;
+    if(year !== DEFAULT_YEAR) {
+      badgeEl.classList.add("historical-alert");
+    } else {
+      badgeEl.classList.remove("historical-alert");
+    }
+  }
+  
+  const historyBtn=document.getElementById("historyBtn");
+  if(historyBtn){
+    if(year !== DEFAULT_YEAR) {
+      historyBtn.classList.add("has-filter");
+      historyBtn.setAttribute("title", `Applied: Academic Year ${year} (Click to change)`);
+    } else {
+      historyBtn.classList.remove("has-filter");
+      historyBtn.setAttribute("title", "Previous Academic Years");
+    }
+  }
+
+  document.querySelectorAll(".year-option").forEach(btn=>{
+    const isSelected=btn.dataset.year===year;
+    btn.classList.toggle("active",isSelected);
+    const small=btn.querySelector("small");
+    if(small) small.textContent=isSelected?"Current view":"Previous year";
+  });
+  
+  renderCards();
+  renderReport();
+  bind();
+  closeYearModal();
+}
+
+function bindYearHistory(){
+  const historyBtn=document.getElementById("historyBtn");
+  if(historyBtn) historyBtn.onclick=openYearModal;
+  
+  const closeBtn=document.getElementById("closeYearModal");
+  if(closeBtn) closeBtn.onclick=closeYearModal;
+  
+  const modal=document.getElementById("yearHistoryModal");
+  if(modal) {
+    modal.onclick=e=>{
+      if(e.target.id==="yearHistoryModal") {
+        closeYearModal();
+        return;
+      }
+      const btn=e.target.closest(".year-option");
+      if(btn){ 
+        e.preventDefault(); 
+        selectAcademicYear(btn.dataset.year); 
+      }
+    };
+  }
+  document.onkeydown=e=>{ if(e.key==="Escape") closeYearModal(); };
+}
+
+function render(){
+  renderCards();
+  renderReport();
+  bind();
+}
+
+bind();
+render();
+bindYearHistory();
+</script>
+</body>
+</html>
